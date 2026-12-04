@@ -59,9 +59,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .glass-container:hover {
-    transform: translateY(-3px);
-    border-color: #4ADE80 !important;
-    box-shadow: 0 0 20px rgba(74, 222, 128, 0.4), 0 12px 35px 0 rgba(74, 222, 128, 0.15) !important;
+    transform: translateY(-2px);
+    border-color: rgba(59, 130, 246, 0.45) !important;
+    box-shadow: 0 8px 28px rgba(37, 99, 235, 0.18) !important;
 }
 
 /* Clickable Feature Cards (Large Grid) */
@@ -78,10 +78,10 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .feature-card:hover {
-    transform: translateY(-5px);
-    border-color: #4ADE80;
-    background: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 0 20px rgba(74, 222, 128, 0.4), 0 12px 30px rgba(74, 222, 128, 0.15);
+    transform: translateY(-3px);
+    border-color: rgba(59, 130, 246, 0.45);
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.18);
 }
 
 .feature-card-title {
@@ -486,6 +486,34 @@ div[data-testid="stVerticalBlockBorder"] {
 }
 
 div[data-testid="stVerticalBlockBorder"]:hover {
-    border-color: #4ADE80 !important;
-    box-shadow: 0 0 20px rgba(74, 222, 128, 0.4), 0 12px 35px 0 rgba(74, 222, 128, 0.15) !important;
+    border-color: rgba(59, 130, 246, 0.4) !important;
+    box-shadow: 0 8px 28px rgba(37, 99, 235, 0.16) !important;
+}
+
+/* Theme-aware helper classes (Dark mode defaults, overridden cleanly in Light Mode) */
+.theme-strong {
+    color: #ffffff;
+}
+.theme-subtext {
+    color: #CBD5E1;
+}
+.theme-panel {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.theme-chip {
+    background: rgba(255, 255, 255, 0.06);
+    color: #CBD5E1;
+}
+.hero-quote-box {
+    background: rgba(15, 23, 42, 0.65);
+    border-left: 3.5px solid #7C3AED;
+    padding: 14px 20px;
+    border-radius: 12px;
+}
+.card-heading {
+    color: #ffffff;
+}
+.heatmap-title {
+    color: #F8FAFC;
 }

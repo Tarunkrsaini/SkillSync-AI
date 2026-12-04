@@ -31,7 +31,7 @@ def analyze_resume(resume_text):
     """
 
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="qwen/qwen3.8-27b",
         messages=[
             {
                 "role": "user",

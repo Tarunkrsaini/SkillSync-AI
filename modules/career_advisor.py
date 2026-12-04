@@ -30,7 +30,7 @@ def get_career_advice(skills, job_role, missing_skills):
     """
 
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="qwen/qwen3.8-27b",
         messages=[
             {
                 "role": "user",
@@ -48,7 +48,7 @@ def chat_with_coach(messages):
     """
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="qwen/qwen3.8-27b",
             messages=messages,
             temperature=0.7,
             max_tokens=1024
