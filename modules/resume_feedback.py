@@ -1,24 +1,15 @@
-import os
-from groq import Groq
-from dotenv import load_dotenv
-
-load_dotenv()
-
-client = Groq(
-    api_key=os.getenv("GROQ_API_KEY")
-)
+from modules.groq_client import chat_completion
 
 def analyze_resume(resume_text):
 
     prompt = f"""
-    Analyze the following resume.
+    Analyze the following resume concisely.
 
     Resume:
 
-    {resume_text}
+    {resume_text[:3000]}
 
     Give:
-
     1. Overall Resume Score (out of 100)
     2. Strengths
     3. Weaknesses
@@ -27,17 +18,10 @@ def analyze_resume(resume_text):
     6. ATS Improvement Tips
     7. Final Recommendation
 
-    Use headings and bullet points.
+    Use short headings and concise bullet points.
     """
 
-    response = client.chat.completions.create(
-        model="qwen/qwen3.8-27b",
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ]
-    )
-
-    return response.choices[0].message.content
+    try:
+        return chat_completion([{"role": "user", "content": prompt}], max_tokens=850)
+    except Exception as e:
+        return f"Error analyzing resume: {e}"

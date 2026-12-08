@@ -1,11 +1,6 @@
-import os
-from groq import Groq
-from dotenv import load_dotenv
 import json
 import re
-
-load_dotenv()
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+from modules.groq_client import chat_completion
 
 TECH_QUIZ_TOPICS = {
     "Python": ["Variables & Data Types", "Functions & Lambdas", "OOP", "Libraries", "File Handling"],
@@ -35,7 +30,7 @@ def generate_quiz(topic: str, track: str, num_questions: int = 10) -> list:
     prompt = f"""You are creating MCQ quiz questions for {context}.
 Topic: {topic}
 
-Generate exactly {num_questions} multiple choice questions. Each must have 4 options (A, B, C, D).
+Generate exactly {num_questions} concise multiple choice questions. Each must have 4 short options (A, B, C, D) and a brief 1-sentence explanation.
 
 Return ONLY valid JSON array, no extra text:
 [
@@ -43,17 +38,12 @@ Return ONLY valid JSON array, no extra text:
     "question": "...",
     "options": {{"A": "...", "B": "...", "C": "...", "D": "..."}},
     "correct_answer": "A",
-    "explanation": "Brief explanation of why this is correct"
+    "explanation": "Brief 1-sentence explanation"
   }}
 ]
 """
     try:
-        response = client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=3000
-        )
-        content = response.choices[0].message.content.strip()
+        content = chat_completion([{"role": "user", "content": prompt}], max_tokens=850).strip()
         json_match = re.search(r'\[.*\]', content, re.DOTALL)
         if json_match:
             questions = json.loads(json_match.group())

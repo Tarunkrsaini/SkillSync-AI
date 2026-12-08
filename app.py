@@ -397,7 +397,7 @@ def render_login():
                             st.session_state.user_track_selected = False
                             st.session_state.page = "TrackSelection"
                         
-                        if remember_me:
+                        if remember_me and not os.path.exists("/mount/src"):
                             try:
                                 import json
                                 with open("auth.json", "w") as f:
@@ -1393,28 +1393,26 @@ def render_mock_interview_page():
             target_role_for_interview = category if st.session_state.career_track == "Government Exams" else st.session_state.job_role
 
             if interview_mode == "🎙️ Full Voice Interview (1-by-1)":
-                st.subheader("🎙️ Full Voice Interview Simulator")
+                st.subheader("🎙️ 1-by-1 Interview Simulator")
                 if generate:
-                    with st.spinner("Preparing 5 interactive voice interview questions..."):
+                    with st.spinner("Generating simple interview questions..."):
                         v_qs = generate_voice_interview_questions(target_role_for_interview, difficulty, category, num_questions=5)
                         st.session_state.voice_interview_questions = v_qs
                         st.session_state.voice_interview_idx = 0
                         st.session_state.voice_interview_feedback = [None] * len(v_qs)
                         st.session_state.activities["interview"] = "Just now"
-                        if v_qs:
-                            speak_text(v_qs[0])
                     st.rerun()
 
                 v_qs = st.session_state.voice_interview_questions
                 if not v_qs:
-                    st.info("👈 Choose difficulty & category and click **Start / Generate Interview** to launch Full Voice Interview Mode.")
+                    st.info("👈 Choose difficulty & category and click **Start / Generate Interview** to generate questions.")
                 else:
                     idx = st.session_state.voice_interview_idx
                     total_v = len(v_qs)
                     st.progress(min(1.0, idx / total_v))
 
                     if idx >= total_v:
-                        st.success("🎉 Voice Interview Complete!")
+                        st.success("🎉 Interview Complete!")
                         scores = [f["score"] for f in st.session_state.voice_interview_feedback if f is not None]
                         avg = round(sum(scores) / max(1, len(scores)), 1)
                         st.metric("Overall Interview Score", f"{avg} / 10")
@@ -1425,10 +1423,9 @@ def render_mock_interview_page():
                                 if fb:
                                     st.markdown(f"**📖 Ideal Answer:** {fb.get('ideal_answer', '')}")
                                     st.markdown(f"**💡 Tip:** {fb.get('tips', '')}")
-                        if st.button("🔄 Restart Voice Interview", use_container_width=True):
+                        if st.button("🔄 Restart Interview", use_container_width=True):
                             st.session_state.voice_interview_idx = 0
                             st.session_state.voice_interview_feedback = [None] * total_v
-                            speak_text(v_qs[0])
                             st.rerun()
                     else:
                         cur_q = v_qs[idx]
@@ -1437,13 +1434,13 @@ def render_mock_interview_page():
 
                         vc1, vc2 = st.columns(2)
                         with vc1:
-                            if st.button("🔊 Speak Question", key=f"v_speak_{idx}", use_container_width=True):
+                            if st.button("🔊 Speak Question (When Requested)", key=f"v_speak_{idx}", use_container_width=True):
                                 speak_text(cur_q)
                         with vc2:
                             if st.button("🛑 Stop Voice", key=f"v_stop_{idx}", use_container_width=True):
                                 components.html("<script>window.parent.speechSynthesis.cancel();</script>", height=0)
 
-                        st.markdown("**Your Answer** *(Type OR Speak via Mic)*:")
+                        st.markdown("**Your Answer** *(Type OR click 🎤 Speak Answer below)*:")
                         v_ans = st.text_area("Type or dictate your answer", height=130, placeholder="Type your answer or click Speak Answer...", key=f"voice_int_ans_{idx}")
                         render_voice_input("type your answer or click speak", f"voice_int_mic_{idx}")
 
@@ -1452,7 +1449,6 @@ def render_mock_interview_page():
                                 fb = evaluate_interview_answer(target_role_for_interview, category, cur_q, v_ans)
                                 st.session_state.voice_interview_feedback[idx] = fb
                                 st.session_state.activities["interview"] = "Just now"
-                                speak_text(f"You scored {fb.get('score', 0)} out of 10. {fb.get('tips', '')}")
                             st.rerun()
 
                         fb = st.session_state.voice_interview_feedback[idx]
@@ -1460,6 +1456,8 @@ def render_mock_interview_page():
                             sc = fb.get("score", 0)
                             sc_color = "#22C55E" if sc >= 7 else "#F59E0B" if sc >= 4 else "#EF4444"
                             st.markdown(f"### Score: <span style='color:{sc_color}'>{sc}/10</span>", unsafe_allow_html=True)
+                            if st.button("🔊 Speak AI Feedback", key=f"v_speak_fb_{idx}"):
+                                speak_text(f"You scored {sc} out of 10. {fb.get('tips', '')}")
                             if fb.get("strengths"):
                                 st.markdown("**✅ Strengths:** " + " | ".join(fb["strengths"]))
                             if fb.get("weaknesses"):
@@ -1470,19 +1468,16 @@ def render_mock_interview_page():
 
                             if st.button("Next Question →", key=f"v_next_{idx}", use_container_width=True):
                                 st.session_state.voice_interview_idx += 1
-                                if st.session_state.voice_interview_idx < total_v:
-                                    speak_text(v_qs[st.session_state.voice_interview_idx])
                                 st.rerun()
             else:
                 st.subheader("Interview Board Simulator")
                 if generate or 'interview_questions' in st.session_state:
                     if generate:
-                        with st.spinner("Generating customized mock interview..."):
+                        with st.spinner("Generating simple mock interview questions..."):
                             questions = generate_interview_questions(target_role_for_interview, difficulty, category)
                             st.session_state.interview_questions = questions
                             st.session_state.interview_eval_result = None
                             st.session_state.activities["interview"] = "Just now"
-                            speak_text(questions)
                     
                     st.markdown(f"#### Questions Generated for `{target_role_for_interview}` ({difficulty})")
                     st.markdown(f"**Category:** {category}")
@@ -1491,7 +1486,7 @@ def render_mock_interview_page():
                     
                     voice_col1, voice_col2 = st.columns(2)
                     with voice_col1:
-                        if st.button("🔊 Listen Questions Again", use_container_width=True):
+                        if st.button("🔊 Speak Questions (On Request)", use_container_width=True):
                             speak_text(st.session_state.interview_questions)
                     with voice_col2:
                         if st.button("🛑 Stop Speaking", use_container_width=True):
@@ -2736,7 +2731,7 @@ def render_quiz_page():
             exam_or_sub = st.selectbox(exam_label, list(topic_dict.keys()), key="quiz_subject")
             topics_list = topic_dict[exam_or_sub]
             topic = st.selectbox("Select Topic", topics_list, key="quiz_topic_select")
-            num_q = st.slider("Number of Questions", 5, 15, 10, key="quiz_num_q")
+            num_q = st.slider("Number of Questions", 5, 10, 5, key="quiz_num_q")
             
             if st.button("🚀 Generate Quiz", use_container_width=True, type="primary"):
                 with st.spinner(f"Generating {num_q} questions on {topic}..."):
@@ -2948,9 +2943,9 @@ def main():
         """, unsafe_allow_html=True)
         
     if not st.session_state.logged_in and not st.session_state.guest_mode:
-        # Check for auto-login cache
+        # Check for auto-login cache (local single-user desktop only; skip on Streamlit Cloud)
         import os, json
-        if os.path.exists("auth.json"):
+        if not os.path.exists("/mount/src") and os.path.exists("auth.json"):
             try:
                 with open("auth.json", "r") as f:
                     cached_user = json.load(f)

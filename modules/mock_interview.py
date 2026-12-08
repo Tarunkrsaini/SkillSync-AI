@@ -1,12 +1,6 @@
-import os
 import json
 import re
-from groq import Groq
-from dotenv import load_dotenv
-
-load_dotenv()
-
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+from modules.groq_client import chat_completion
 
 GOVT_CATEGORIES = ["UPSC Civil Services", "SSC CGL", "Bank PO / Clerk", "NDA / CDS (Defense)", "State PCS", "Government (UPSC/SSC)"]
 
@@ -15,63 +9,44 @@ def generate_interview_questions(job_role, difficulty="Medium", category="Techni
         if category in GOVT_CATEGORIES or job_role in GOVT_CATEGORIES:
             exam_name = category if category in GOVT_CATEGORIES else job_role
             prompt = f"""
-            Generate 10 {difficulty} level interview / personality test questions for a candidate appearing for {exam_name}.
-            
-            Do NOT include any computer science, IT, software engineering, or coding questions.
-            
-            Include:
-            - Policy, Constitution, and Governance Questions
-            - General Awareness, Current Affairs, and National Issues
-            - Situational Judgement and Administrative Dilemmas
-            - Ethics, Integrity, and Decision-making Scenarios
+            Generate 6 simple, clear, {difficulty}-level interview questions for a candidate appearing for {exam_name}.
+            Do NOT include computer science, IT, or coding questions.
+            Do NOT include answers, expected answers, solutions, or hints — ONLY output the questions.
+            Keep each question short (1-2 lines max) and easy to understand, covering Governance, Current Affairs, Situational Judgement, and Ethics.
+            Return only a clean numbered list (1 to 6).
             """
         else:
             prompt = f"""
-            Generate 10 {difficulty} level {category} interview questions for a {job_role}.
-
-            Include:
-            - {category} specific questions
-            - Scenario-based Questions
+            Generate 6 simple, clear, {difficulty}-level {category} interview questions for a {job_role}.
+            Do NOT include answers, expected answers, solutions, or hints — ONLY output the questions.
+            Keep each question short (1-2 lines max) and direct.
             """
-            
             if category in ["Technical", "Technical / IT", "Coding / System Design"]:
-                prompt += "- For Data Structures and Algorithms questions, explicitly provide a relevant LeetCode problem name and its URL (e.g. https://leetcode.com/problems/two-sum/) to practice."
+                prompt += " For DSA questions, optionally mention a relevant LeetCode problem URL."
+            prompt += "\nReturn only a clean numbered list (1 to 6)."
 
-        response = client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
-            messages=[
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ]
-        )
-
-        return response.choices[0].message.content
+        return chat_completion([{"role": "user", "content": prompt}], max_tokens=650)
 
     except Exception as e:
         return f"Error: {e}"
 
 
 def generate_voice_interview_questions(job_role, difficulty="Medium", category="Technical", num_questions=5):
-    """Generate structured list of questions for step-by-step Voice Interview Mode."""
+    """Generate structured list of simple questions for 1-by-1 Interview Mode."""
     try:
         if category in GOVT_CATEGORIES or job_role in GOVT_CATEGORIES:
             exam_name = category if category in GOVT_CATEGORIES else job_role
-            context = f"Government exam personality test / board interview for {exam_name} (Policy, Governance, Current Affairs, Ethics, Situational Judgement — NO IT/coding questions)"
+            context = f"Government exam personality test for {exam_name} (Governance, Current Affairs, Ethics, Situational Judgement — NO IT/coding questions)"
         else:
             context = f"{category} interview for a {job_role} role"
 
-        prompt = f"""Generate exactly {num_questions} {difficulty}-level interview questions for: {context}.
+        prompt = f"""Generate exactly {num_questions} simple, direct, 1-sentence {difficulty}-level interview questions for: {context}.
+Keep each question clear and concise.
+Do NOT include expected answers, solutions, or hints in any question.
 Return ONLY a valid JSON array of strings, no extra text.
-Example: ["Question 1...", "Question 2..."]
+Example: ["Question 1?", "Question 2?"]
 """
-        response = client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=1500
-        )
-        content = response.choices[0].message.content.strip()
+        content = chat_completion([{"role": "user", "content": prompt}], max_tokens=650).strip()
         json_match = re.search(r'\[.*\]', content, re.DOTALL)
         if json_match:
             questions = json.loads(json_match.group())
@@ -111,12 +86,7 @@ Return ONLY valid JSON:
 }}
 """
     try:
-        response = client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=900
-        )
-        content = response.choices[0].message.content.strip()
+        content = chat_completion([{"role": "user", "content": prompt}], max_tokens=750).strip()
         json_match = re.search(r'\{.*\}', content, re.DOTALL)
         if json_match:
             result = json.loads(json_match.group())

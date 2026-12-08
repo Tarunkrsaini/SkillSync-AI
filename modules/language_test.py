@@ -1,11 +1,6 @@
-import os
-from groq import Groq
-from dotenv import load_dotenv
 import json
 import re
-
-load_dotenv()
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+from modules.groq_client import chat_completion
 
 LANGUAGES = {
     "C": ["Basics & Syntax", "Pointers", "Arrays & Strings", "Functions", "Structures", "File I/O", "Memory Management"],
@@ -40,6 +35,7 @@ Question types to include (mix them):
 - Write code (small coding task)
 - Debug (find the error)
 
+Do NOT include answers, expected answers, or solutions inside the question text.
 Return ONLY a valid JSON array. No extra text. Format:
 [
   {{
@@ -51,12 +47,7 @@ Return ONLY a valid JSON array. No extra text. Format:
 ]
 """
     try:
-        response = client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=2000
-        )
-        content = response.choices[0].message.content.strip()
+        content = chat_completion([{"role": "user", "content": prompt}], max_tokens=850).strip()
         # Extract JSON from response
         json_match = re.search(r'\[.*\]', content, re.DOTALL)
         if json_match:
@@ -97,12 +88,7 @@ Evaluate strictly but fairly. Return ONLY valid JSON:
 }}
 """
     try:
-        response = client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=800
-        )
-        content = response.choices[0].message.content.strip()
+        content = chat_completion([{"role": "user", "content": prompt}], max_tokens=700).strip()
         json_match = re.search(r'\{.*\}', content, re.DOTALL)
         if json_match:
             result = json.loads(json_match.group())

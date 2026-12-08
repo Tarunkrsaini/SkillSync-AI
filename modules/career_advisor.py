@@ -1,12 +1,4 @@
-import os
-from groq import Groq
-from dotenv import load_dotenv
-
-load_dotenv()
-
-client = Groq(
-    api_key=os.getenv("GROQ_API_KEY")
-)
+from modules.groq_client import chat_completion
 
 
 def get_career_advice(skills, job_role, missing_skills):
@@ -26,20 +18,13 @@ def get_career_advice(skills, job_role, missing_skills):
     3. Recommended projects
     4. Interview preparation tips
 
-    Keep the response simple and student-friendly.
+    Keep the response simple, concise, and student-friendly.
     """
 
-    response = client.chat.completions.create(
-        model="qwen/qwen3.8-27b",
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ]
-    )
-
-    return response.choices[0].message.content
+    try:
+        return chat_completion([{"role": "user", "content": prompt}], max_tokens=850)
+    except Exception as e:
+        return f"Error connecting to AI: {e}"
 
 def chat_with_coach(messages):
     """
@@ -47,12 +32,6 @@ def chat_with_coach(messages):
     Messages should be in format [{"role": "user/assistant", "content": "..."}]
     """
     try:
-        response = client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
-            messages=messages,
-            temperature=0.7,
-            max_tokens=1024
-        )
-        return response.choices[0].message.content
+        return chat_completion(messages, max_tokens=850, temperature=0.7)
     except Exception as e:
         return f"Error connecting to AI: {e}"

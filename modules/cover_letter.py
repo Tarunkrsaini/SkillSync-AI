@@ -1,12 +1,4 @@
-import os
-from groq import Groq
-from dotenv import load_dotenv
-
-load_dotenv()
-
-client = Groq(
-    api_key=os.getenv("GROQ_API_KEY")
-)
+from modules.groq_client import chat_completion
 
 
 def generate_cover_letter(name, job_role, skills):
@@ -19,17 +11,10 @@ def generate_cover_letter(name, job_role, skills):
     Applying For: {job_role}
     Skills: {', '.join(skills)}
 
-    Keep it professional, one page, and highlight how the candidate's skills make them an exceptional fit for an innovative team.
+    Keep it professional, concise (under 350 words), and highlight how the candidate's skills make them an exceptional fit.
     """
 
-    response = client.chat.completions.create(
-        model="qwen/qwen3.8-27b",
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ]
-    )
-
-    return response.choices[0].message.content
+    try:
+        return chat_completion([{"role": "user", "content": prompt}], max_tokens=800)
+    except Exception as e:
+        return f"Error generating cover letter: {e}"
