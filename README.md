@@ -146,3 +146,27 @@ SkillSync-AI/
     ├── skill_extractor.py         # Resume skill extraction
     └── skill_gap.py               # Job skill & Govt syllabus gap analysis
 ```
+
+---
+
+## 🔮 Future Scope
+* **Live Code Execution Sandbox**: Run and test `C`, `C++`, `Python`, and `Java` solutions against automated test cases directly inside the Language Mastery Test.
+* **Cloud Database & OAuth**: Migrate local SQLite persistence to cloud PostgreSQL with Google/GitHub OAuth login for multi-device sync across Streamlit Cloud deployments.
+* **Adaptive Revision Reminders**: Smart topic prioritization based on weak heat-map tiles and past quiz performance.
+
+---
+
+## 🤝 Contributing
+Contributions, issues, and feature requests are welcome!
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feature/amazing-feature`).
+3. Commit your changes (`git commit -m "feat: Add amazing feature"`).
+4. Push to the branch (`git push origin feature/amazing-feature`) and open a Pull Request.
+
+---
+
+## 👨‍💻 Author & Support
+* **Developer**: [Tarun Kumar Saini](https://github.com/Tarunkrsaini)
+* **Repository**: [github.com/Tarunkrsaini/SkillSync-AI](https://github.com/Tarunkrsaini/SkillSync-AI)
+
+If you find **SkillSync AI** helpful, consider giving the repository a ⭐ on GitHub!
