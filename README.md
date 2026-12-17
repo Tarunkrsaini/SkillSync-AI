@@ -4,6 +4,17 @@ SkillSync AI is a modern, glassmorphism-themed, AI-powered career and exam prepa
 
 ---
 
+## 🏗️ System Architecture
+
+![SkillSync AI System Architecture](assets/architecture_diagram.jpg)
+
+The application connects the **Streamlit App (`app.py`)** and **Accounts & Tracks (`auth.py`)** to two modular layers:
+* **Career Tools**: LeetCode Tracker, Skill Extraction, Skill & Syllabus Gaps, Learning Roadmaps, ATS Matching, Resume Analysis, Cover Letters, Role Recommendations, and AI Career Coach.
+* **Learning & Assessment**: Mock Interviews, Track Quizzes, Progress PDF Export, 3-Level Language Mastery Tests, and Readiness & History Tracking.
+* **AI & Persistence**: Unified `groq_client.py` (with `.env` + `st.secrets` support and automatic rate-limit model fallback), LeetCode GraphQL API, and SQLite3 (`users.db`).
+
+---
+
 ## ✨ Key Features
 
 ### 1. 🔐 Authentication, Track Selection & Guest Mode
@@ -20,17 +31,18 @@ SkillSync AI is a modern, glassmorphism-themed, AI-powered career and exam prepa
 ### 3. 📝 Track-Aware AI MCQ Quiz System
 * **Technical Track**: Python, DSA, Operating Systems, DBMS, Computer Networks, and System Design.
 * **Government Track**: UPSC Civil Services, SSC CGL, Bank PO / Clerk, NDA / CDS (Defense), and State PCS.
-* **Instant Grading & Explanations**: Generates 5–15 MCQs per session with answer review, explanations, quiz history tracking, and **Peer Benchmarking**.
+* **Instant Grading & Explanations**: Generates 5–10 concise MCQs per session with answer review, explanations, quiz history tracking, and **Peer Benchmarking**.
 
 ### 4. 📊 AI Readiness Score, Skill Heat Map & Peer Benchmark
 * **AI Readiness Gauge (`0–100%`)**: Calculated dynamically from Language Mastery scores, Quiz performance, and topic breadth.
 * **Skill & Subject Heat Map**: Color-coded dashboard tiles showing strong, moderate, weak, and pending topics/subjects at a glance.
 * **Peer Benchmark**: Compares your quiz and language test scores against other attempts in the local benchmark pool.
 
-### 5. 🎤 Full Voice Interview Mode & AI Answer Comparison
+### 5. 🎤 AI Mock Interview & Answer Comparison
 * **Two Modes**:
-  * **🎙️ Full Voice Interview (1-by-1)**: AI reads questions aloud via browser Text-to-Speech (`SpeechSynthesis`), you respond via Voice (`webkitSpeechRecognition`) or typing, and AI evaluates each answer with voice feedback and ideal-answer comparison.
-  * **📋 Full Question Sheet**: Generate 10 role/exam-specific questions (with LeetCode practice links for Tech/DSA, and Governance/Ethics/Current Affairs for Govt Exams) plus AI answer evaluation.
+  * **🎙️ 1-by-1 Interactive Interview**: Step through clear, focused interview questions one at a time, speak or type your response, and receive AI scoring (`0–10`), strengths, weaknesses, and an **Ideal Model Answer** comparison.
+  * **📋 Simple Question Sheet**: Generate 6 concise role/exam-specific questions (with LeetCode practice links for Tech/DSA, and Governance/Ethics/Current Affairs for Govt Exams) plus AI answer evaluation.
+* **On-Demand Voice Control**: AI Text-to-Speech (`SpeechSynthesis`) speaks only when you click **Speak Question** or **Speak AI Feedback**, and Voice Input (`webkitSpeechRecognition`) transcribes your spoken answers directly into the response box.
 
 ### 6. 🎓 Job & Exam Matched Recommendations
 * Click any target Tech role (**Data Scientist**, **AI/ML Engineer**, **Software Engineer**, **Full Stack Developer**, **Cloud Engineer**, etc.) or Government exam (**UPSC Civil Services**, **SSC CGL**, **Bank PO / Clerk**, **NDA / CDS**, **State PCS**) to browse curated **Courses**, **Certifications**, **Hands-on Projects**, and **Standard Reference Books**.
@@ -46,8 +58,8 @@ SkillSync AI is a modern, glassmorphism-themed, AI-powered career and exam prepa
 ---
 
 ## 🛠️ Technology Stack
-* **Frontend & App Framework**: Streamlit (`1.58.0`) + Custom CSS (`assets/style.css`)
-* **AI / LLM Engine**: Groq Cloud API (`qwen/qwen3.8-27b`)
+* **Frontend & App Framework**: Streamlit + Custom CSS (`assets/style.css`)
+* **AI / LLM Engine**: Groq Cloud API (`qwen/qwen3.8-27b` primary, with automatic `openai/gpt-oss-20b` / `openai/gpt-oss-120b` rate-limit fallback via `modules/groq_client.py`)
 * **Database**: SQLite3 (`database/users.db`)
 * **PDF Parsing & Export**: `PyPDF2` (resume extraction) & `reportlab` (PDF progress reports)
 * **External Integrations**: LeetCode Public GraphQL API
@@ -55,7 +67,7 @@ SkillSync AI is a modern, glassmorphism-themed, AI-powered career and exam prepa
 
 ---
 
-## 📦 Installation & Setup
+## 📦 Local Installation & Setup
 
 1. **Clone the Repository**:
    ```bash
@@ -90,6 +102,18 @@ SkillSync AI is a modern, glassmorphism-themed, AI-powered career and exam prepa
 
 ---
 
+## ☁️ Deploying on Streamlit Community Cloud
+
+1. Push this repository to GitHub (`main` branch).
+2. Open **[share.streamlit.io](https://share.streamlit.io)** and create a new app pointing to `Tarunkrsaini/SkillSync-AI` → `main` → `app.py`.
+3. Under **Advanced settings → Secrets** (or **Manage app → Settings → Secrets**), add:
+   ```toml
+   GROQ_API_KEY = "your_groq_api_key_here"
+   ```
+4. Click **Deploy** — `modules/groq_client.py` automatically reads `st.secrets["GROQ_API_KEY"]` on cloud deployments.
+
+---
+
 ## 📂 Project Structure
 ```text
 SkillSync-AI/
@@ -97,6 +121,7 @@ SkillSync-AI/
 ├── requirements.txt               # Python dependencies
 ├── .env.example                   # Environment variable template
 ├── assets/
+│   ├── architecture_diagram.jpg   # System architecture overview diagram
 │   ├── style.css                  # Glassmorphism & theme styling
 │   └── ...                        # Dashboard & login visual assets
 ├── database/
@@ -107,6 +132,7 @@ SkillSync-AI/
     ├── career_advisor.py          # Groq AI Career Coach chat
     ├── cover_letter.py            # AI cover letter generator
     ├── database.py                # SQLite schema initialization
+    ├── groq_client.py             # Lazy Groq client, st.secrets loader & OTPM fallback
     ├── language_test.py           # 3-level programming language test & readiness report
     ├── leetcode.py                # LeetCode GraphQL stats fetcher
     ├── mock_interview.py          # Mock interview, voice interview & answer evaluation
